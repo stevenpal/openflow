@@ -45,11 +45,20 @@ re-pasting it every session.
 
 ## Quick Setup
 
+OpenFlow isn't published to npm yet, so you install it from source:
+
 ```
-npm install -g @stevenpal/openflow@latest
-mkdir my-workspace && cd my-workspace
+git clone https://github.com/stevenpal/openflow.git
+cd openflow
+npm install
+npm run build
+npm link
+
+mkdir ~/my-workspace && cd ~/my-workspace
 openflow init
 ```
+
+See [Install](#install) for details and alternatives.
 
 ## Core workflow
 
@@ -277,11 +286,41 @@ The concrete differences that fall out of that:
 
 ## Install
 
+OpenFlow isn't published to npm yet, so you clone the repo and build it yourself.
+
+**1. Clone and build:**
+
 ```
-npm install -g @stevenpal/openflow@latest
+git clone https://github.com/stevenpal/openflow.git
+cd openflow
+npm install
+npm run build
 ```
 
-Then, inside the folder you want to use as a workspace:
+This compiles the CLI into `dist/`. Keep the clone where it is. The `openflow` command runs from
+it and reads its skill templates from it.
+
+**2. Put `openflow` on your PATH:**
+
+```
+npm link
+```
+
+Run this from the repo root. It creates a global `openflow` command that is a symlink into your
+clone, so a later rebuild takes effect right away. Check it worked with `openflow --version`.
+
+> If you use a Node version manager (nvm, fnm, volta), the link belongs to the Node version that
+> was active when you ran `npm link`. Switch Node versions and you'll need to run it again.
+
+*Alternative: a shell alias.* If you'd rather not link globally, add an alias to your
+`~/.zshrc` or `~/.bashrc` that points at the built entry point:
+
+```
+alias openflow="node /path/to/openflow/dist/cli.js"
+```
+
+**3. Initialize a workspace.** Inside the folder you want to use as a workspace (not inside
+the cloned repo):
 
 ```
 openflow init
@@ -303,13 +342,21 @@ so a genuinely separate project just gets its own folder and its own `openflow i
 
 ### Upgrading
 
-Upgrade the OpenFlow CLI and update a workspace's installed agent skills by doing the following:
+To upgrade, pull the latest source and rebuild. Then refresh each workspace's installed agent
+skills:
 
 ```
-npm install -g @stevenpal/openflow@latest
-cd my-workspace
+cd /path/to/openflow
+git pull
+npm install
+npm run build
+
+cd ~/my-workspace
 openflow update
 ```
+
+You don't need to run `npm link` again (or change your alias), because both already point at the
+clone. Run `openflow update` in every workspace you want on the new skills.
 
 Check what's currently installed with:
 
